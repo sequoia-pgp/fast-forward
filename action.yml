@@ -39,6 +39,11 @@ inputs:
       may also execute some additional RPCs, and so should normally
       be disabled.
     default: 0
+  block_bots:
+    description: >
+      Whether to block bots from triggering this action.
+      If true, the action will exit with an error if triggered by a bot.
+    default: false
 outputs:
   comment:
     description: >
@@ -57,6 +62,7 @@ runs:
         export GITHUB_TOKEN=${{ inputs.github_token }}
         export DEBUG=${{ inputs.debug }}
         export COMMENT=${{ inputs.comment }}
+        export BLOCK_BOTS=${{ inputs.block_bots }}
 
         # github.action_path is set to $REPO.
         if test "x${{ inputs.merge }}" = xtrue

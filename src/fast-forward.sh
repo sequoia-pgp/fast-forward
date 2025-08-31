@@ -45,6 +45,16 @@ case "${COMMENT:-true}" in
         ;;
 esac
 
+# Set whether to block bots.
+case "${BLOCK_BOTS:-false}" in
+    0 | false | FALSE) BLOCK_BOTS=false;;
+    1 | true | TRUE) BLOCK_BOTS=true;;
+    *)
+        echo "Warning: Invalid value ('$BLOCK_BOTS') for BLOCK_BOTS." >&2;
+        BLOCK_BOTS=false
+        ;;
+esac
+
 if test "x$GITHUB_EVENT_PATH" = x
 then
     echo "GITHUB_EVENT_PATH environment variable must be set." >&2
@@ -270,6 +280,18 @@ LOG=$(mktemp)
         echo "Rebase locally, and then force push to \`$PR_REF\`."
     elif test "x$1" = "x--merge"
     then
+        # Check if triggered by a bot (if blocked).
+        if test "$BLOCK_BOTS" = "true"
+        then
+            IS_BOT=$(github_event .comment.user.bot .sender.bot)
+            if test "$IS_BOT" = "true"
+            then
+                echo "Error: Bots are blocked from triggering the merge operation." >&2
+                echo 1 >$EXIT_CODE
+                exit 1
+            fi
+        fi
+
         # Check that the user is allowed and then fast forward the
         # target!
 

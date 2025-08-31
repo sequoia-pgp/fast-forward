@@ -141,6 +141,19 @@ the repository.
 Note: this will only work after the fast-forward action has been
 merged into the default branch.
 
+## Blocking Bots from Triggering Fast Forwarding
+
+By default, bots are allowed to trigger the fast-forward action if they have proper permissions. To block bots from triggering the merge operation, set the `block_bots` input to `true`:
+
+```yaml
+      - name: Fast forwarding
+        uses: sequoia-pgp/fast-forward@v1
+        with:
+          merge: true
+          block_bots: true
+          comment: always
+```
+
 ## Disabling Comments
 
 If you prefer to disable comments, you can set the `comment` input
